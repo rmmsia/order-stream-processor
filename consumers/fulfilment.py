@@ -2,6 +2,7 @@ import sys
 import os
 import time
 import uuid
+import random
 
 from confluent_kafka import Consumer, Producer
 from cassandra.cluster import Cluster
@@ -76,6 +77,8 @@ def main():
                 continue
 
             print(f"Processing order {event.order_id}")
+
+            time.sleep(random.randint(5, 20))  # Simulate processing time
 
             shipped = OrderEvent.transition(event, "SHIPPED")
             upsert_order(session, shipped)

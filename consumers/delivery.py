@@ -2,6 +2,7 @@ import sys
 import os
 import time
 import uuid
+import random
 
 from confluent_kafka import Consumer
 from cassandra.cluster import Cluster
@@ -59,6 +60,8 @@ def main():
 
             if event.status != "SHIPPED":
                 continue
+
+            time.sleep(random.randint(10, 30))  # Simulate processing time
 
             delivered = OrderEvent.transition(event, "DELIVERED")
             upsert_order(session, delivered)
