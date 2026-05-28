@@ -4,7 +4,7 @@ import time
 import uuid
 import random
 
-from confluent_kafka import Consumer
+from confluent_kafka import Consumer, Producer
 from cassandra.cluster import Cluster
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
@@ -45,6 +45,8 @@ def main():
     })
     consumer.subscribe([TOPIC])
 
+    producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP})
+
     print("Delivery consumer running...")
 
     try:
@@ -61,10 +63,19 @@ def main():
             if event.status != "SHIPPED":
                 continue
 
+            print(f"Delivering order {event.order_id}...")
+
             time.sleep(random.randint(10, 30))  # Simulate processing time
 
             delivered = OrderEvent.transition(event, "DELIVERED")
             upsert_order(session, delivered)
+
+            producer.produce(
+                topic=TOPIC,
+                key=delivered.order_id,
+                value=delivered.to_bytes(),
+            )
+            producer.flush()
             print(f"Order {event.order_id} → DELIVERED")
 
     except KeyboardInterrupt:
