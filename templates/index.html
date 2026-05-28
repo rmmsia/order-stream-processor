@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order System</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 60px auto; padding: 0 1rem; }
+    input, select, button { display: block; width: 100%; margin: 8px 0; padding: 8px; font-size: 1rem; }
+    button { background: #333; color: #fff; border: none; cursor: pointer; }
+    #result { margin-top: 1rem; padding: 12px; background: #f4f4f4; display: none; }
+  </style>
+</head>
+<body>
+  <h2>Place Order</h2>
+  <select id="item">
+    <option value="">Select item</option>
+    <option value="Widget A">Widget A</option>
+    <option value="Widget B">Widget B</option>
+    <option value="Gadget X">Gadget X</option>
+  </select>
+  <input type="number" id="quantity" placeholder="Quantity" min="1" value="1">
+  <button onclick="submitOrder()">Submit Order</button>
+  <div id="result"></div>
+
+  <script>
+    async function submitOrder() {
+      const item = document.getElementById("item").value;
+      const quantity = document.getElementById("quantity").value;
+
+      if (!item || !quantity) {
+        alert("Please select an item and quantity");
+        return;
+      }
+
+      const res = await fetch("/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item, quantity: parseInt(quantity) }),
+      });
+
+      const data = await res.json();
+      const result = document.getElementById("result");
+      result.style.display = "block";
+      result.textContent = `Order created: ${data.order_id} — status: ${data.status}`;
+    }
+  </script>
+</body>
+</html>
